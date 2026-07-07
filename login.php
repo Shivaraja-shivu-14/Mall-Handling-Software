@@ -17,7 +17,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     $db_role = isset($role_map[$selected_role]) ? $role_map[$selected_role] : '';
 
-    $stmt = $conn->prepare("SELECT id, user_id, full_name, password, role FROM users WHERE user_id = ? AND role = ?");
+    $stmt = $conn->prepare("SELECT id, user_id, full_name, password, role 
+                        FROM users 
+                        WHERE user_id = ? AND LOWER(role) = ?");
+$db_role = strtolower($selected_role); // 'manager'
+$stmt->bind_param("ss", $user_input, $db_role);
     if (!$stmt) {
         die("Prepare failed: " . $conn->error);
     }
@@ -30,10 +34,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $user = $result->fetch_assoc();
 
       if ($pass_input === $user['password']) {
-    $_SESSION['user_id']   = $user['id'];
-    $_SESSION['user_code'] = $user['user_id'];
-    $_SESSION['full_name'] = $user['full_name'];
-    $_SESSION['role']      = $user['role'];
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['username'] = $user['username'];
+            $_SESSION['role'] = strtolower($user['role']);
 
     switch (strtolower($user['role'])) {
         case 'admin':
@@ -50,11 +53,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     exit();
 } else {
-    echo "<script>alert('Incorrect Password!'); window.location.href='login_form.php';</script>";
+    echo "<script>alert('Incorrect Password!'); window.location.href='firstpage.php';</script>";
 }
 
     } else {
-        echo "<script>alert('No user found with those credentials or matching role!'); window.location.href='login_form.php';</script>";
+        echo "<script>alert('No user found with those credentials or matching role!'); window.location.href='firstpage.php';</script>";
     }
 
     $stmt->close();

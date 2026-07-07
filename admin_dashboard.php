@@ -115,6 +115,52 @@ header {
     text-decoration: none;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-family: Arial, sans-serif;
+}
+
+.header-right span {
+  background: #2563EB;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.header-right a {
+  text-decoration: none;
+  background: #DC2626;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: background 0.3s ease;
+}
+
+.header-right a:hover {
+  background: #B91C1C;
+}
+
+.header-right button {
+  background: #10B981;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.header-right button:hover {
+  background: #059669;
+}
+
+
     </style>
 
 </head>
@@ -124,33 +170,69 @@ header {
     <ul>
       <li>🏠 Dashboard</li>
       <li><a href="user.php" class="a">👤 Users</a></li>
-      <li>📦 Products</li>
-      <li>🗂 Categories</li>
-      <li>🚚 Suppliers</li>
-      <li>📊 Inventory</li>
-      <li>💰 Sales</li>
-      <li>📈 Reports</li>
-      <li>⚙ Settings</li>
-      <li>👤 Profile</li>
-      <li>🚪 Logout</li>
+      <li><a href="product.php" class="a">📦 Products</a></li>
+      <li><a href="categories.php" class="a">🗂 Categories</a></li>
+      <li><a href="suppliers.php" class="a">🚚 Suppliers</a></li>
+      <li><a href="inventory.php" class="a">📊 Inventory</a></li>
+      <li><a href="sales.php" class="a">💰 Sales</a></li>
+      <li><a href="reports.php" class="a">📈 Reports</a></li>
+      <li><a href="settings.php" class="a">⚙ Settings</a></li>
+      <li><a href="firstpage.php" class="a">🚪 Logout</a></li>
     </ul>
   </div>
 
   <div class="main-content">
     <header>
       <h1>Mall Handling Software</h1>
-      <div class="header-right">
-        🔔 <span><?php echo $_SESSION['full_name']; ?> (Admin)</span>
-        <a href="../logout.php">Logout</a>
-      </div>
     </header>
 
-    <section class="cards">
-      <div class="card">👤 Total Users <h2>15</h2></div>
-      <div class="card">📦 Products <h2>128</h2></div>
-      <div class="card">💰 Today's Sales <h2>₹25,450</h2></div>
-      <div class="card">⚠ Low Stock Items <h2>9</h2></div>
-    </section>
+    <div class="header-right">
+    🔔 <span><?php echo $_SESSION['full_name']; ?> (Admin)</span>
+    <button onclick="alert('Notifications feature coming soon!')">Notifications</button>
+    <a href="firstpage.php">Logout</a>
+</div>
+
+    <?php
+include 'db.php';
+
+// Users
+$resultUsers = $conn->query("SELECT COUNT(*) AS count FROM users");
+$totalUsers = 0;
+if ($resultUsers) {
+    $rowUsers = $resultUsers->fetch_assoc();
+    $totalUsers = $rowUsers['count'];
+}
+
+// Products
+$resultProducts = $conn->query("SELECT COUNT(*) AS count FROM products");
+$totalProducts = 0;
+if ($resultProducts) {
+    $rowProducts = $resultProducts->fetch_assoc();
+    $totalProducts = $rowProducts['count'];
+}
+
+// Sales
+$resultSales = $conn->query("SELECT SUM(amount) AS total FROM sales WHERE DATE(created_at) = CURDATE()");
+$todaysSales = 0;
+if ($resultSales) {
+    $rowSales = $resultSales->fetch_assoc();
+    $todaysSales = $rowSales['total'];
+}
+
+// Inventory
+$resultStock = $conn->query("SELECT COUNT(*) AS count FROM inventory WHERE quantity < 10");
+$lowStock = 0;
+if ($resultStock) {
+    $rowStock = $resultStock->fetch_assoc();
+    $lowStock = $rowStock['count'];
+}
+?>
+<section class="cards">
+  <div class="card">👤 Total Users <h2><?php echo $totalUsers; ?></h2></div>
+  <div class="card">📦 Products <h2><?php echo $totalProducts; ?></h2></div>
+  <div class="card">💰 Today's Sales <h2>₹<?php echo $todaysSales ? $todaysSales : 0; ?></h2></div>
+  <div class="card">⚠ Low Stock Items <h2><?php echo $lowStock; ?></h2></div>
+</section>
 
     <section class="activities">
       <h2>Recent Activities</h2>
